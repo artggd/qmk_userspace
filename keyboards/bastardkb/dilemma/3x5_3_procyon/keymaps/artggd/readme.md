@@ -319,10 +319,15 @@ The NAV layer includes the macOS Globe key (at V position):
 ### Argos
 
 This keymap uses BastardKB's `argos` and `bk_pointing_device` community modules
-(`modules/bastardkb` submodule). Tapping, quick-tap, flow-tap and combo terms,
+(`modules/bastardkb` submodule). Quick-tap, flow-tap and combo terms,
 combos, tap dances, RGB and trackpad settings (DPI, invert, scroll direction)
 are configured in the Argos app and stored in EEPROM. The values in `config.h`
 are only used as initial values after an EEPROM reset.
+
+The tapping term is the exception, because Argos stores its Tapping term slider
+but does not apply it to normal keys. `config.h` sets the tapping term instead:
+`SHIFT_TAPPING_TERM` for the home row shifts (T and N) and `TAPPING_TERM` for the
+other keys.
 
 ### DPI Settings
 

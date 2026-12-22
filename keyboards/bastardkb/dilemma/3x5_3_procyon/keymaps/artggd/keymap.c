@@ -18,6 +18,8 @@
 
 #include QMK_KEYBOARD_H
 #include "keymap_french_mac_iso.h"
+#include "argos.h"
+#include "argos_tapdance.h"
 
 // Fix buggy Mac AZERTY keycodes in keymap_french_mac_iso.h
 // Observed: KC_GRV produces <, KC_NUBS produces @
@@ -279,6 +281,26 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
             return true;  // Immediately select hold if another key is pressed
         default:
             return false;
+    }
+}
+
+// Replaces Argos's get_tapping_term, which returns TAPPING_TERM for every key
+// except tap dances. The linker flag in rules.mk redirects all calls here.
+uint16_t keymap_get_tapping_term(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case LSFT_T(FR_T):
+        case RSFT_T(FR_N):
+            return SHIFT_TAPPING_TERM;
+        // Custom term set per tap dance in the Argos app, as in Argos's own function
+        case QK_TAP_DANCE ... QK_TAP_DANCE + ARGOS_TAP_DANCE_ENTRIES - 1: {
+            argos_td_entry_t *entry = argos_tap_dance_get(keycode - QK_TAP_DANCE);
+            if (entry != NULL && entry->custom_tapping_term > 0) {
+                return entry->custom_tapping_term;
+            }
+            return TAPPING_TERM;
+        }
+        default:
+            return TAPPING_TERM;
     }
 }
 
